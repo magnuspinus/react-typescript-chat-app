@@ -1,5 +1,5 @@
 /**
- * @api {API} SystemInfo SystemInfo
+ * @api {API} Settings Settings
  * @apiGroup Models
  * @apiDescription Системная информация (в данный момент ревизия)
  *
@@ -40,7 +40,7 @@ module.exports = {
    * @return найденное значение или 0, если значение не было найдено.
    */
   async use(config: string, key: string): Promise<any> {
-    sails.log.silly("CORE > SystemInfo > use: ",key, config);
+    sails.log.silly("CORE > Settings > use: ",key, config);
     if (!key) {
       key = config;
       config = 'restocore';
@@ -51,17 +51,17 @@ module.exports = {
       try {
         return JSON.parse(process.env[key])
       } catch (e) {
-        sails.log.error("CORE > SystemInfo > use ENV parse error: ",e);
+        sails.log.error("CORE > Settings > use ENV parse error: ",e);
       }
     } 
     
-    let obj = await SystemInfo.findOne({key: key});
-    sails.log.silly("CORE > SystemInfo > findOne: ", key, obj);
+    let obj = await Settings.findOne({key: key});
+    sails.log.silly("CORE > Settings > findOne: ", key, obj);
   
     if (!obj) {
 
       // if (!sails.config[config][key] || !defaultConfig[key]){
-      //   sails.log.error("CORE > SystemInfo > key ", key, "not found" );
+      //   sails.log.error("CORE > Settings > key ", key, "not found" );
       //   throw undefined
       // }
 
@@ -78,7 +78,7 @@ module.exports = {
 
       value = JSON.stringify(value);
       try {
-        obj = await SystemInfo.set(key, value, config);
+        obj = await Settings.set(key, value, config);
       } catch (e) {
         sails.log.error(key, value, config, e);
       }
@@ -100,18 +100,18 @@ module.exports = {
  */
   async set(key: string, value: string, config?: string): Promise<any> {
     try {
-      const propety = await SystemInfo.findOne({key: key});
+      const propety = await Settings.findOne({key: key});
       if (!propety) {
-        return SystemInfo.create({
+        return Settings.create({
           key: key,
           value: value,
           from: config
         });
       } else {
-        return (await SystemInfo.update({key: key}, {value: value}))[0];
+        return (await Settings.update({key: key}, {value: value}))[0];
       }
     } catch (e) {
-      sails.log.error("CORE > SystemInfo > set: ",key, value, config, e);
+      sails.log.error("CORE > Settings > set: ",key, value, config, e);
     }
   }
 };
@@ -119,7 +119,7 @@ module.exports = {
 /**
  * Описывает одно поле конфига, его значение, ключ и откуда оно было взято
  */
-export default interface SystemInfo extends ORM {
+export default interface Settings extends ORM {
   id: number;
   key: string;
   value: string;
@@ -131,7 +131,7 @@ type config = typeof sails.config;
 /**
  * Описывает класс конфигурации
  */
-export interface SystemInfoModel extends ORMModel<SystemInfo> {
+export interface SettingsModel extends ORMModel<Settings> {
   /**
    * Отдаёт запрашиваемый ключ из запрашиваемого конфига. Если ключ, который запрашивается, отсуствует в базе, то данные
    * будут взяты из sails.config[config][key] и записаны в базу. При последующих запросах того же ключа будут возвращаться данные
@@ -164,5 +164,5 @@ export interface SystemInfoModel extends ORMModel<SystemInfo> {
 }
 
 declare global {
-  const SystemInfo: SystemInfoModel;
+  const Settings: SettingsModel;
 }
